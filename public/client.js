@@ -386,6 +386,7 @@ $('leaveLobbyBtn').onclick = () => {
 
 /* ---------------- game render ---------------- */
 let lastArcSig = ''; // seat set the opponent arc was last laid out for
+let lastSeatShown = null; // whose seat was last scrolled into view (only on a turn change, so it never fights a swipe)
 function renderGame(g, lobby) {
   const me = g.players.find((p) => p.id === PLAYER_ID);
   // The player summary in g.players only has a handCount; our actual cards
@@ -469,6 +470,7 @@ function renderGame(g, lobby) {
   // time a card count changed the tile width. (resize re-arranges separately.)
   const arcSig = opponents.map((p) => p.id).join(',');
   if (arcSig !== lastArcSig) { lastArcSig = arcSig; arrangeOpponentsArc(opp); }
+  if (g.turnPlayerId !== lastSeatShown) { lastSeatShown = g.turnPlayerId; showActiveSeat(opp); }
 
   $('deckCount').textContent = g.deckCount;
   $('deckLeft').textContent = g.deckCount;
@@ -569,6 +571,15 @@ function renderTurnDir(g) {
     `<span class="td-text">${reversed ? 'Reversed' : 'Turn order'} · next: ${escapeHtml(nextName)}</span>`;
 }
 
+// Same query as the sideways-phone block in styles.css.
+const sideways = window.matchMedia('(max-height: 600px) and (orientation: landscape)');
+// With a full table the sideways row of seats scrolls: bring whoever is playing into view.
+function showActiveSeat(row) {
+  const el = row.querySelector('.active');
+  if (!sideways.matches || !el) return;
+  row.scrollTo({ left: el.offsetLeft - (row.clientWidth - el.offsetWidth) / 2, behavior: 'smooth' });
+}
+
 // Lay the opponents out along a downward-opening arc (a semicircle around the
 // table) instead of a flat row: the middle seats sit highest, the outer ones
 // curve down and tilt outward. Positions are absolute, computed from the count.
@@ -578,6 +589,13 @@ function arrangeOpponentsArc(container) {
   const opps = Array.from(container.children);
   const n = opps.length;
   if (!n) { container.style.height = ''; return; }
+  // Sideways phone: CSS lays the seats out as one flat row, so drop what the arc set.
+  if (sideways.matches) {
+    container.style.height = '';
+    opps.forEach((el) => { el.style.cssText = ''; delete el.dataset.fresh; });
+    requestAnimationFrame(() => showActiveSeat(container)); // the first render runs while #game is hidden
+    return;
+  }
   const narrow = window.matchMedia('(max-width: 480px)').matches;
   const short = window.innerHeight < 700;            // little vertical room — keep the arc shallow
   const TILT = 8;                                    // max outward tilt (deg)
@@ -1738,6 +1756,8 @@ function renderBluff(g, lobby) {
     return `<div class="${cls}" data-id="${cssId(p.id)}">${p.id === PLAYER_ID ? '<span class="you-tag">YOU</span>' : ''}` +
       `<div class="bseat-head">${av}<span class="bseat-name">${escapeHtml(p.name)}</span></div>${dice}</div>`;
   }).join('');
+
+  if (g.turnPlayerId !== lastSeatShown) { lastSeatShown = g.turnPlayerId; requestAnimationFrame(() => showActiveSeat($('bluffSeats'))); }
 
   // round + bid
   $('bluffRound').textContent = `Round ${g.round} · ${g.totalDice} dice on the table`;

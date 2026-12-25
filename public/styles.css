@@ -933,6 +933,125 @@ h1 { font-size: 2rem; margin: 0; }
 .lb-tab.on { background: var(--panel-light); color: var(--text); }
 .sseat .bseat-dice { letter-spacing: 0; }
 
+/* ================= Sideways phone =================
+   Three bands that never overlap: seats in one flat row between the two corner
+   buttons, the piles with the messages on their left and the play button on their
+   right, and the hand in one row that scrolls sideways. client.js uses the same
+   query (sideways) to skip the opponent arc. Insets are the notch / home bar. */
+@media (max-height: 600px) and (orientation: landscape) {
+  .screen { --side: max(8px, env(safe-area-inset-left), env(safe-area-inset-right)); }
+  .menu-toggle, .log-toggle { width: 44px; height: 44px; top: calc(6px + env(safe-area-inset-top)); }
+  .menu-toggle { left: var(--side); }
+  .log-toggle { right: var(--side); }
+  .table-top { min-width: 0; padding: env(safe-area-inset-top) calc(var(--side) + 52px) 0; }
+
+  /* seats, all three games */
+  .opponents, .bluff-seats {
+    display: flex; flex-wrap: nowrap; gap: 6px; align-items: stretch; justify-content: flex-start;
+    overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; padding: 8px 2px 4px;
+  }
+  .opp, .bseat { flex: none; }
+  :is(.opponents, .bluff-seats) > :first-child { margin-left: auto; }  /* centred, but still reachable when it scrolls */
+  :is(.opponents, .bluff-seats) > :last-child { margin-right: auto; }
+  #opponents .opp {
+    position: relative; left: auto; transform: none; min-width: 0; padding: 3px 8px;
+    display: grid; grid-template-columns: auto auto auto; align-content: center; align-items: center; column-gap: 6px; text-align: left;
+  }
+  #opponents .opp-head { display: contents; }
+  #opponents .opp-avatar { grid-area: 1 / 1 / 3 / 2; width: 28px; height: 28px; }
+  #opponents .opp-avatar.emoji { width: auto; height: auto; }
+  #opponents .opp-name { grid-area: 1 / 2; width: auto; max-width: 104px; font-size: .75rem; text-align: left; }
+  #opponents .opp-cards { grid-area: 2 / 2; font-size: .7rem; margin: 0; }
+  #opponents .opp-marked { grid-area: 1 / 3 / 3 / 4; flex-wrap: nowrap; margin: 0; }
+  #opponents .opp-fan { display: none; }
+
+  /* table */
+  #game { padding: 0; }
+  #game.active { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+  .hand-area:not(.bluff-hand) { display: contents; }
+  #game .table-center, #hand, #handActions { grid-column: 1; }
+  #game .table-center, #handActions { grid-row: 2; }
+  #game .table-center {
+    display: grid; gap: 0 14px; padding: 0 var(--side);
+    grid-template: 1fr repeat(4, auto) 1fr / minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+  #game .table-center > * { grid-column: 1; margin: 0 0 4px 52px; }  /* clear of the reaction button */
+  #turnBanner { grid-row: 2; font-size: .9rem; line-height: 1.2; min-height: 0; overflow-wrap: anywhere; }
+  #oddsBar { grid-row: 3; width: auto; justify-self: center; }
+  #turnDir { grid-row: 4; justify-self: center; padding: 1px 8px; white-space: normal; overflow-wrap: anywhere; }
+  #spectatorBar { grid-row: 5; padding: 3px 8px; font-size: .75rem; overflow-wrap: anywhere; }
+  #game .piles { grid-area: 1 / 2 / -1 / 3; align-self: center; margin: 0; }
+  #game .pile { padding: 0; }
+  #game .pile-label { display: none; }  /* the badge already shows the count */
+  #game .pile-back, #game .card-mini { width: 64px; height: 90px; }
+  #game .card-mini .corner-badge { width: 20px; height: 20px; }
+  #game .card-mini .card-name { font-size: .62rem; padding: 3px 1px; }
+  .pile-back::after { font-size: 1.8rem; }
+  .deck-count { min-width: 28px; padding: 1px 6px; font-size: .9rem; }
+  #game #pendingArea { grid-area: 1 / 3 / -1 / 4; align-self: center; margin: 0; overflow-wrap: anywhere; }
+  #game #liveKittenWarn { grid-area: 1 / 3 / -1 / 4; align-self: start; justify-self: center; margin: 2px 0 0; padding: 1px 6px; font-size: .7rem; }  /* above the play button */
+  #handActions { justify-self: end; align-self: center; width: calc(50% - 100px); padding-right: var(--side); }
+  #handActions:empty { display: none; }
+  #game:has(#liveKittenWarn:not(.hidden)) #handActions { align-self: end; }
+  #handActions .btn { font-size: .95rem; padding: 12px 14px; }
+  .react-bar { left: var(--side); bottom: calc(172px + env(safe-area-inset-bottom)); }
+  .react-bar.open .react-list { bottom: -44px; }
+
+  /* hand */
+  #hand {
+    grid-row: 3; min-width: 0; max-height: none; flex-wrap: nowrap; justify-content: flex-start; gap: 6px;
+    overflow-x: auto; overflow-y: hidden; scrollbar-width: thin;
+    padding: 22px var(--side) calc(6px + env(safe-area-inset-bottom));
+  }
+  #hand > :first-child { margin-left: auto; }
+  #hand > :last-child { margin-right: auto; }
+  .card { width: 74px; height: 100px; }
+  .stack .card.fanned { margin-left: -58px; }
+  .stack-count { bottom: 34px; right: 5px; }
+  .corner-badge { width: 21px; height: 21px; top: 3px; right: 3px; }
+  .card .card-name { font-size: .7rem; padding: 4px 1px; }
+  .spectator-note { padding: 8px; }
+
+  /* Bluff: the bid on the left, my dice and buttons on the right. Strays: one column. */
+  .bseat { padding: 4px 8px; }
+  .bseat-name { max-width: 104px; font-size: .75rem; }
+  .bluff-screen .table-center { gap: 6px; padding: 0; }
+  .bluff-screen .turn-banner { font-size: .9rem; }
+  .bluff-bid { padding: 8px 16px; }
+  .strays-role-main { font-size: 1.2rem; margin: 0; }
+  .bluff-hand { padding: 4px var(--side) calc(6px + env(safe-area-inset-bottom)); }
+  #bluff.active { display: grid; grid-template: auto minmax(0, 1fr) / 1fr 1fr; }
+  #bluff .table-top { grid-column: 1 / -1; }
+  #bluff .table-center { justify-content: center; padding-left: calc(var(--side) + 52px); }
+  #bluff .hand-area { justify-content: center; }
+  #bluff .dice-row { gap: 6px; }
+  #bluff .dice-row .die { width: 40px; height: 40px; }
+  #bluff .bid-actions .btn { white-space: nowrap; margin: 0; padding: 12px 16px; }
+
+  /* boxes open whole, or scroll inside themselves */
+  .overlay { padding: 8px; }
+  .overlay-box { width: min(680px, 100%); max-height: calc(100dvh - 16px); overflow-y: auto; padding: 12px 16px; }
+  .overlay-box h2 { font-size: 1.15rem; margin: 0 0 4px; }
+  .overlay-box .hint { margin: 0 0 4px; }
+  .choice-grid { gap: 8px; margin: 8px 0; }
+  .choice { padding: 6px 10px; min-height: 44px; }
+  .choice .choice-avatar { display: none; }
+  .choice .choice-name { font-size: .95rem; margin: 0; }
+  .future-row { margin: 8px 0; }
+  .victory { padding: 8px; }
+  .victory-box { max-height: calc(100dvh - 16px); overflow-y: auto; padding: 10px 20px; }
+  .victory-box .trophy, .victory-crown { display: none; }
+  .victory-avatar { width: 48px; height: 48px; margin-top: 0; }
+  .victory-box h1 { font-size: 1.4rem; }
+  .victory-box .victory-sub { margin-bottom: 6px; }
+  .draw-reveal { left: 25%; top: 50%; bottom: auto; transform: translate(-50%, -50%); width: 200px; padding: 10px; }
+  .draw-reveal .reveal-card .card { width: 90px; height: 126px; }
+  @keyframes revealPop {
+    from { transform: translate(-50%, -50%) scale(.85); opacity: 0; }
+    to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  }
+}
+
 /* Respect the OS "reduce motion" setting: no screen shakes, bounces or confetti loops. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
