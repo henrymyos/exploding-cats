@@ -120,9 +120,18 @@ const REACT_EMOJIS = ['😹', '😿', '🙀', '😼', '😻', '👏', '💥', '�
   ['reactBar', 'bluffReactBar', 'straysReactBar'].forEach((id) => {
     const bar = $(id);
     if (!bar) return;
-    bar.innerHTML = REACT_EMOJIS.map((e) => `<button class="react-btn">${e}</button>`).join('');
+    // Phones show only the toggle; it opens the list, which closes after a pick or a tap elsewhere.
+    bar.innerHTML = '<button class="react-toggle" aria-label="Reactions" aria-expanded="false">😹</button>'
+      + `<div class="react-list">${REACT_EMOJIS.map((e) => `<button class="react-btn">${e}</button>`).join('')}</div>`;
+    const toggle = bar.querySelector('.react-toggle');
+    const setOpen = (on) => { bar.classList.toggle('open', on); toggle.setAttribute('aria-expanded', String(on)); };
+    toggle.onclick = () => setOpen(!bar.classList.contains('open'));
+    document.addEventListener('click', (e) => { if (!bar.contains(e.target)) setOpen(false); });
     bar.querySelectorAll('.react-btn').forEach((b) => {
-      b.onclick = () => socket.emit('react', { code: state.code, playerId: PLAYER_ID, emoji: b.textContent }, () => {});
+      b.onclick = () => {
+        socket.emit('react', { code: state.code, playerId: PLAYER_ID, emoji: b.textContent }, () => {});
+        setOpen(false);
+      };
     });
   });
 }());
@@ -582,19 +591,21 @@ function arrangeOpponentsArc(container) {
   const arrangeRow = (els, baseTop, tileW, tileH, cw) => {
     const m = els.length;
     const RYbase = short ? (narrow ? 44 : 58) : (narrow ? 72 : 94);
-    const RY = rowsN === 2 ? RYbase * 0.6 : RYbase;  // shallower arcs when stacked
+    const RY = rowsN === 2 ? RYbase * 0.35 : RYbase;  // shallower arcs when stacked
     const spanDeg = m > 1 ? Math.min(26 * m, 130) : 0;
     const sinHalf = Math.sin((spanDeg / 2) * Math.PI / 180) || 1;
     const tiltR = TILT * Math.PI / 180;
     const halfExtent = (tileW / 2) * Math.cos(tiltR) + (tileH / 2) * Math.sin(tiltR);
     const maxOffset = Math.max(0, cw / 2 - halfExtent - 6);
-    const sx = els.map((_, i) => {
+    let sx = els.map((_, i) => {
       const f = m > 1 ? (i / (m - 1) - 0.5) : 0;
       return Math.sin(f * spanDeg * Math.PI / 180) / sinHalf;
     });
     let minGap = Infinity;
     for (let i = 1; i < sx.length; i += 1) minGap = Math.min(minGap, sx[i] - sx[i - 1]);
     const needed = (m > 1 && minGap > 0) ? (tileW + 6) / minGap : 0;
+    // Too many for an arc this narrow: space them evenly, or the outer seats cover each other's names.
+    if (needed > maxOffset) sx = els.map((_, i) => (i / (m - 1)) * 2 - 1);
     const desired = cw * Math.min(narrow ? 0.42 : 0.40, 0.12 * m);
     const edgeOffset = Math.min(maxOffset, Math.max(desired, needed));
     let bottom = 0;
@@ -1609,17 +1620,30 @@ function openGameMenu() {
     `<button class="btn danger" id="leaveBtn">Leave game</button>`
   );
   $('resumeBtn').onclick = closeOverlay;
-  $('leaveBtn').onclick = () => {
-    socket.emit('leaveGame', { code: state.code, playerId: PLAYER_ID }, () => {});
-    goHome();
-  };
-  const endBtn = document.getElementById('endBtn');
-  if (endBtn) endBtn.onclick = () => {
-    socket.emit('endGame', { code: state.code, playerId: PLAYER_ID }, (res) => {
-      if (!res.ok) return toast(res.error, true);
-      closeOverlay(); // server broadcasts the room back to the lobby
+  $('leaveBtn').onclick = () => confirmMenu('Leave the game?',
+    `A bot takes over your seat. You can come back with the code ${state.code}.`, 'Leave game', () => {
+      socket.emit('leaveGame', { code: state.code, playerId: PLAYER_ID }, () => {});
+      goHome();
     });
-  };
+  const endBtn = document.getElementById('endBtn');
+  if (endBtn) endBtn.onclick = () => confirmMenu(`End the game for all ${state.game.players.length} players?`,
+    'Everyone goes back to the lobby. This can\'t be undone.', 'End game', () => {
+      socket.emit('endGame', { code: state.code, playerId: PLAYER_ID }, (res) => {
+        if (!res.ok) return toast(res.error, true);
+        closeOverlay(); // server broadcasts the room back to the lobby
+      });
+    });
+}
+// Second step for menu actions the server can't take back.
+function confirmMenu(title, effect, label, onYes) {
+  openOverlay(
+    `<h2>${title}</h2>` +
+    `<p class="hint">${effect}</p>` +
+    `<button class="btn primary" id="keepBtn">Keep playing</button>` +
+    `<button class="btn" id="yesBtn">${label}</button>`
+  );
+  $('keepBtn').onclick = closeOverlay;
+  $('yesBtn').onclick = onYes;
 }
 $('menuToggle').onclick = openGameMenu;
 $('bluffMenuToggle').onclick = openGameMenu;
