@@ -254,8 +254,8 @@ h1 { font-size: 2rem; margin: 0; }
   background: var(--accent); color: #fff; font-size: .54rem; font-weight: 800; letter-spacing: .5px;
   border-radius: 8px; padding: 1px 7px; line-height: 1.45; box-shadow: 0 1px 3px rgba(0,0,0,.5); }
 .opp-head { display: flex; align-items: center; justify-content: center; gap: 5px; }
-/* fixed name width keeps every tile the same size regardless of name length */
-.opp .opp-name { font-weight: 600; font-size: .85rem; width: 96px; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* fixed name width keeps every tile the same width; long names wrap */
+.opp .opp-name { font-weight: 600; font-size: .85rem; width: 96px; text-align: center; line-height: 1.15; overflow-wrap: anywhere; }
 .opp .opp-cards { font-size: .72rem; color: var(--muted); margin-top: 2px; }
 /* Mark (Streaking Kittens): the flipped card shown face-up atop a hand. */
 .opp .opp-marked { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; margin: 3px 0 1px; }
@@ -266,7 +266,7 @@ h1 { font-size: 2rem; margin: 0; }
 }
 .opp .mark-art { width: 100%; height: 26px; border-radius: 3px; background-size: cover; background-position: center; }
 .opp .mark-name { display: block; font-size: .42rem; line-height: 1.1; font-weight: 700; margin-top: 1px;
-  text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  text-align: center; overflow-wrap: anywhere; }
 .opp .mark-flag { position: absolute; top: -7px; left: -5px; font-size: .62rem; filter: drop-shadow(0 1px 1px rgba(0,0,0,.6)); z-index: 1; }
 /* one of MY OWN cards has been Marked face-up for the table — flag it so I know. */
 .card.marked { box-shadow: 0 0 0 2px var(--accent2), 0 3px 8px rgba(0,0,0,.45); }
@@ -305,7 +305,7 @@ h1 { font-size: 2rem; margin: 0; }
    they're stacked into two rows (the "N cards" line still shows the count). */
 .opponents[data-count="6"] .opp, .opponents[data-count="7"] .opp,
 .opponents[data-count="8"] .opp, .opponents[data-count="9"] .opp,
-.opponents[data-count="10"] .opp { padding: 4px 6px 3px; min-width: 0; }
+.opponents[data-count="10"] .opp { padding: 4px 3px 3px; min-width: 0; }
 .opponents[data-count="6"] .opp-head, .opponents[data-count="7"] .opp-head,
 .opponents[data-count="8"] .opp-head, .opponents[data-count="9"] .opp-head,
 .opponents[data-count="10"] .opp-head { flex-direction: column; gap: 1px; }
@@ -314,7 +314,7 @@ h1 { font-size: 2rem; margin: 0; }
 .opponents[data-count="10"] .opp .opp-avatar { width: 24px; height: 24px; }
 .opponents[data-count="6"] .opp .opp-name, .opponents[data-count="7"] .opp .opp-name,
 .opponents[data-count="8"] .opp .opp-name, .opponents[data-count="9"] .opp .opp-name,
-.opponents[data-count="10"] .opp .opp-name { width: 50px; font-size: .58rem; }
+.opponents[data-count="10"] .opp .opp-name { width: 54px; font-size: .58rem; }
 .opponents[data-count="6"] .opp .opp-cards, .opponents[data-count="7"] .opp .opp-cards,
 .opponents[data-count="8"] .opp .opp-cards, .opponents[data-count="9"] .opp .opp-cards,
 .opponents[data-count="10"] .opp .opp-cards { font-size: .54rem; }
@@ -348,8 +348,10 @@ h1 { font-size: 2rem; margin: 0; }
 /* sound toggle */
 
 /* quick reactions */
-.react-bar { position: fixed; left: 10px; bottom: 46vh; z-index: 30; display: flex; flex-direction: column; gap: 4px; background: rgba(46,36,82,.85); border-radius: 14px; padding: 6px; box-shadow: var(--shadow); }
-.react-btn { background: none; border: none; font-size: 1.3rem; cursor: pointer; line-height: 1; padding: 3px; border-radius: 8px; transition: transform .1s, background .12s; }
+.react-bar { position: fixed; left: 10px; bottom: 40vh; z-index: 30; }
+.react-toggle { display: none; }
+.react-list { display: flex; flex-direction: column; background: rgba(46,36,82,.85); border-radius: 14px; padding: 4px; box-shadow: var(--shadow); }
+.react-btn { width: 38px; height: 38px; background: none; border: none; font-size: 1.3rem; cursor: pointer; line-height: 1; padding: 0; border-radius: 8px; transition: transform .1s, background .12s; }
 .react-btn:hover { transform: scale(1.25); background: var(--panel-light); }
 .reaction-pop { position: fixed; z-index: 65; font-size: 2.4rem; pointer-events: none; transform: translate(-50%, 0); animation: reactionFloat 1.6s ease-out forwards; }
 @keyframes reactionFloat {
@@ -454,12 +456,13 @@ h1 { font-size: 2rem; margin: 0; }
    final row always sits a small fixed gap above the screen edge. Extra rows wrap and
    grow upward into the centre's space rather than pushing the bottom row off-screen. */
 .hand-area { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; padding: 4px 4px 2px; }
-.hand-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; min-height: 0; margin: 0 0 6px; }
+.hand-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; min-height: 0; margin: 0; }
 .hand-actions .btn { width: auto; padding: 10px 18px; margin: 0; }
 
 .hand {
   display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;
-  max-height: 56vh; overflow-y: auto; padding: 6px;
+  max-height: 56vh; overflow-y: auto;
+  padding: 22px 6px 6px;   /* top: room for a picked card's 12px lift and its "N picked" label, which overflow would cut */
 }
 
 .card {
@@ -531,7 +534,7 @@ h1 { font-size: 2rem; margin: 0; }
 .stack .card:hover { transform: none; }
 .stack .card.fanned { margin-left: -96px; }
 .stack.sel .card { border-color: var(--accent2); }
-.stack-count { position: absolute; bottom: 8px; right: 8px; background: rgba(18,10,36,.82); color: #fff; border-radius: 10px; padding: 1px 7px; font-size: .72rem; font-weight: 700; z-index: 10; }
+.stack-count { position: absolute; bottom: 38px; /* above a two-line name */ right: 8px; background: rgba(18,10,36,.82); color: #fff; border-radius: 10px; padding: 1px 7px; font-size: .72rem; font-weight: 700; z-index: 10; }
 .stack-sel { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); background: var(--accent2); color: #1a1430; border-radius: 10px; padding: 1px 9px; font-size: .68rem; font-weight: 700; z-index: 10; white-space: nowrap; box-shadow: var(--shadow); }
 
 /* "give a card" mode (Favor played on you): every card lights up, tap one to give */
@@ -636,17 +639,24 @@ h1 { font-size: 2rem; margin: 0; }
   .opp-fan { height: 16px; }
   .mini-back { width: 11px; height: 16px; margin-left: -6px; }
   .opp .opp-cards { font-size: .6rem; margin-top: 1px; }
-  /* reactions: small vertical strip on the lower-left, clear of the opponents */
-  .react-bar { left: 6px; bottom: 30%; top: auto; flex-direction: column; flex-wrap: nowrap; gap: 2px; padding: 4px; }
-  .react-btn { font-size: 1.05rem; padding: 2px; }
   /* smaller hand cards */
   .card { width: 84px; height: 118px; }
   .stack .card.fanned { margin-left: -66px; }
   .corner-badge { width: 23px; height: 23px; top: 4px; right: 4px; }
-  .card .card-name { font-size: .58rem; padding: 4px 2px; }
+  .card .card-name { font-size: .7rem; padding: 4px 1px; }
   .reveal-card .card { width: 120px; height: 168px; }
   .avatar-opt { width: 46px; height: 46px; }
   .victory-avatar { width: 80px; height: 80px; }
+}
+
+/* phones (and very short windows, where eight in a column don't fit): one reaction
+   button beside the discard pile that opens the eight */
+@media (max-width: 720px), (max-height: 600px) {
+  .react-bar { left: 8px; bottom: 42%; }
+  .react-toggle { display: block; width: 44px; height: 44px; padding: 0; border: none; border-radius: 50%; background: rgba(46,36,82,.9); font-size: 1.4rem; line-height: 1; cursor: pointer; box-shadow: var(--shadow); }
+  .react-list { display: none; }
+  .react-bar.open .react-list { display: grid; grid-template-columns: repeat(4, 44px); position: absolute; left: 52px; bottom: 0; background: var(--panel); }
+  .react-btn { width: 44px; height: 44px; font-size: 1.5rem; }
 }
 
 /* ---------------- Overlay / modal ---------------- */
@@ -797,10 +807,9 @@ h1 { font-size: 2rem; margin: 0; }
   .card { width: 74px; height: 104px; }
   .stack .card.fanned { margin-left: -58px; }
   .corner-badge { width: 21px; height: 21px; }
-  .card .card-name { font-size: .54rem; }
   .pile-back, .card-mini { width: 82px; height: 116px; }
   .opp { min-width: 0; }
-  .opp .opp-name { width: 52px; }
+  .opp .opp-name { width: 56px; }
 }
 
 /* short screens (small phones, landscape-ish): keep the whole table on screen by
@@ -843,7 +852,7 @@ h1 { font-size: 2rem; margin: 0; }
 .bseat.reconnecting { animation: oppReconnect 1.2s ease-in-out infinite; }
 .bseat-head { display: flex; align-items: center; justify-content: center; gap: 5px; font-size: .85rem; font-weight: 700; }
 .bseat-head .avatar { width: 22px; height: 22px; border-radius: 50%; background-size: cover; display: inline-block; }
-.bseat-name { max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bseat-name { max-width: 90px; line-height: 1.15; overflow-wrap: anywhere; }
 .bseat-dice { display: block; font-size: .7rem; letter-spacing: -2px; color: var(--muted); margin-top: 2px; }
 .bseat-dice b { letter-spacing: 0; margin-left: 5px; color: var(--text); }
 .bseat-dice.out { letter-spacing: 0; text-transform: uppercase; font-weight: 700; }
