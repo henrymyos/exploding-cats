@@ -122,6 +122,34 @@ function recordGame({ game, standings, roomPlayers }) {
   return queue;
 }
 
+// The one game played while testing the live site (Sep 18 2026). Henry asked for it to be cleared.
+const TEST_GAME = { ts: 1789765645086, game: 'bluff', winner: 'ProbeB', players: ['ProbeB', 'ProbeA'] };
+
+// Run once at boot. Removes exactly that game and its two one-game players; otherwise changes nothing.
+function removeTestGame() {
+  queue = queue.then(async () => {
+    const data = await load();
+    const i = data.history.findIndex((h) => h.ts === TEST_GAME.ts && h.game === TEST_GAME.game
+      && h.winner === TEST_GAME.winner && String(h.players) === String(TEST_GAME.players));
+    if (i < 0) return;
+    const keys = TEST_GAME.players.map(nameKey);
+    // Totals that hold any other game are not ours to touch.
+    if (!keys.every((k) => data.players[k]?.games === 1 && data.players[k].lastPlayed === TEST_GAME.ts)) {
+      console.warn('leaderboard: test game found, but its players have other games; nothing removed');
+      return;
+    }
+    const m = monthOf(TEST_GAME.ts);
+    data.history.splice(i, 1);
+    for (const k of keys) {
+      delete data.players[k];
+      if (data.months[m]) delete data.months[m][k];
+    }
+    await save(data);
+    console.log('leaderboard: removed test game', JSON.stringify(TEST_GAME));
+  }).catch((e) => console.warn('leaderboard test game not removed:', e.message));
+  return queue;
+}
+
 async function leaderboard() {
   const data = await load();
   const rows = Object.values(data.players)
@@ -135,4 +163,4 @@ async function leaderboard() {
   return { players: rows, month: { key, label, players: month }, recent: data.history.slice(0, 10), persistent: !!(URL && TOKEN) };
 }
 
-module.exports = { recordGame, leaderboard };
+module.exports = { recordGame, leaderboard, removeTestGame };
