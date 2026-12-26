@@ -159,6 +159,16 @@ h1 { font-size: 2rem; margin: 0; }
 .player-list .host-tag { margin-left: auto; font-size: .75rem; color: var(--accent2); }
 .player-list .bot-tag { margin-left: auto; font-size: .75rem; color: var(--accent); }
 
+/* room invite: link, share sheet, QR code */
+.invite-row { display: flex; gap: 8px; margin: 10px 0; }
+.invite-row .btn { margin-top: 0; padding: 12px 8px; min-height: 44px; font-size: .9rem; }
+.qr { display: block; width: min(260px, 60vh, 100%); margin: 12px auto; border-radius: 12px; }
+.invite-note { display: none; margin: 0 0 12px; }
+.invite-note b { color: var(--accent2); font-family: monospace; font-size: 1.2em; letter-spacing: 3px; }
+#home.invited .invite-note { display: block; }
+#home.invited :is(#createBtn, .divider, #seatOrderToggle, #homeLeaderboard) { display: none; }
+#home.invited #joinBtn { background: var(--accent); color: #fff; }
+
 /* deck mode selector (lobby) */
 .mode-select { display: flex; gap: 8px; margin: 12px 0; }
 .mode-opt { flex: 1; padding: 10px 8px; border-radius: 12px; border: 2px solid var(--panel-light); background: var(--bg2); color: var(--text); cursor: pointer; text-align: center; line-height: 1.2; }

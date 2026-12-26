@@ -6,7 +6,7 @@ party game, but every card name, illustration, and bit of flavor text is
 original to this project, and the five collectible cat cards are *your* cats.
 
 Each player joins from their own phone or laptop using a shared 4-letter room
-code. The server is the single source of truth, so nobody can peek at hidden
+code, or the lobby's invite link or QR code (`/?room=ABCD`). The server is the single source of truth, so nobody can peek at hidden
 cards or cheat.
 
 ## Quick start

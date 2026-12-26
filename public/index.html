@@ -28,6 +28,7 @@
       <div class="home-card">
         <h1>🐱 Exploding Cats</h1>
         <p class="tagline">Family Edition</p>
+        <p id="inviteNote" class="invite-note">You're invited to room <b id="inviteCode"></b></p>
 
         <label class="field">
           <span>Your name</span>
@@ -67,6 +68,11 @@
     <section id="lobby" class="screen">
       <div class="home-card">
         <h2>Room <span id="lobbyCode" class="code"></span></h2>
+        <div class="invite-row">
+          <button id="copyLinkBtn" class="btn">Copy link</button>
+          <button id="shareLinkBtn" class="btn">Share</button>
+          <button id="qrBtn" class="btn">QR code</button>
+        </div>
         <div id="gameSelect" class="mode-select game-select">
           <button class="mode-opt" data-game="cats"><b>🐱 Exploding Cats</b><small>the card game · 2–10</small></button>
           <button class="mode-opt" data-game="bluff"><b>🎲 Cat Bluff</b><small>liar's dice · 2–10</small></button>
@@ -228,6 +234,7 @@
   <div id="boom" class="boom"></div>
 
   <script src="/socket.io/socket.io.js"></script>
+  <script src="qr.js"></script>
   <script src="client.js"></script>
 </body>
 </html>

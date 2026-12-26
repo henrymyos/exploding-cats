@@ -138,6 +138,37 @@ const REACT_EMOJIS = ['😹', '😿', '🙀', '😼', '😻', '👏', '💥', '�
 
 if (localStorage.getItem('ec_name')) $('nameInput').value = localStorage.getItem('ec_name');
 
+/* ---------------- invite link: /?room=ABCD opens with the code filled in ---------------- */
+const inviteLink = () => `${location.origin}/?room=${state.code}`;
+let invite = (new URLSearchParams(location.search).get('room') || '').trim().toUpperCase();
+if (!/^[A-Z0-9]{4}$/.test(invite)) invite = '';
+if (invite) {
+  $('codeInput').value = $('inviteCode').textContent = invite;
+  $('home').classList.add('invited'); // one job on screen: name, then Join
+}
+// Once you're in the room (or it turns out to be gone) a reload must not act on the old link again.
+function clearInvite() {
+  if (!invite) return;
+  invite = '';
+  $('home').classList.remove('invited');
+  history.replaceState(null, '', '/');
+}
+$('copyLinkBtn').onclick = () => {
+  const failed = () => toast(`Couldn't copy. Tell them the code: ${state.code}`, true);
+  if (!navigator.clipboard) return failed();
+  navigator.clipboard.writeText(inviteLink()).then(() => toast('Invite link copied'), failed);
+};
+$('shareLinkBtn').classList.toggle('hidden', !navigator.share);
+$('shareLinkBtn').onclick = () => {
+  navigator.share({ title: 'Exploding Cats', text: `Join my room ${state.code}`, url: inviteLink() }).catch(() => {}); // closing the sheet rejects
+};
+$('qrBtn').onclick = () => {
+  openOverlay(`<h2>Room <span class="code">${state.code}</span></h2>${qrSvg(inviteLink())}`
+    + '<p class="hint">Point a phone camera at it to join.</p><button class="btn primary" id="qrClose">Done</button>');
+  overlayMode = 'invite';
+  $('qrClose').onclick = closeOverlay;
+};
+
 /* ---------------- home actions ---------------- */
 function currentName() {
   const n = $('nameInput').value.trim();
@@ -160,7 +191,7 @@ $('joinBtn').onclick = () => {
   if (!name) return ($('homeError').textContent = 'Enter your name first.');
   if (code.length !== 4) return ($('homeError').textContent = 'Enter the 4-letter room code.');
   socket.emit('joinRoom', { code, name, playerId: PLAYER_ID, avatar: myAvatar }, (res) => {
-    if (!res.ok) return ($('homeError').textContent = res.error);
+    if (!res.ok) { clearInvite(); return ($('homeError').textContent = res.error); }
     state.code = res.code;
   });
 };
@@ -199,7 +230,7 @@ socket.on('connect', () => {
 
 socket.on('connect', () => {
   const code = state.code || localStorage.getItem('ec_code');
-  if (!code) return;
+  if (!code || (!state.code && invite && invite !== code)) return; // an invite to another room beats going back to the last one
   // use our saved name so a reconnect never renames us to a generic default
   const name = localStorage.getItem('ec_name') || $('nameInput').value.trim() || 'Player';
   const hadRoom = !!state.lobby; // we were on a lobby/game screen when the link dropped
@@ -227,6 +258,7 @@ socket.on('state', (payload) => {
   if (payload.lobby) {
     state.code = payload.lobby.code;
     localStorage.setItem('ec_code', payload.lobby.code);
+    clearInvite();
   }
   render();
 });
@@ -234,6 +266,7 @@ socket.on('state', (payload) => {
 function render() {
   const { lobby, game } = state;
   if (!lobby) return showScreen('home');
+  if (game && overlayMode === 'invite') closeOverlay(); // the game started while the QR code was up
   if (game && game.kind === 'strays') { renderStrays(game, lobby); showScreen('strays'); }
   else if (game && game.kind === 'bluff') { renderBluff(game, lobby); showScreen('bluff'); }
   else if (game) { renderGame(game, lobby); showScreen('game'); }
