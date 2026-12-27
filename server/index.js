@@ -319,7 +319,7 @@ io.on('connection', (socket) => {
 persist.load().then((saved) => {
   const n = manager.restoreRooms(saved);
   if (n) console.log(`♻️  restored ${n} room${n === 1 ? '' : 's'} from the store`);
-}).catch((e) => console.warn('restore failed:', e.message)).finally(() => {
+}).catch((e) => console.warn('restore failed:', e.message)).then(stats.removeTestGame).finally(() => {
   server.listen(PORT, () => {
     console.log(`🐱 Exploding Cats running at http://localhost:${PORT}`);
   });
