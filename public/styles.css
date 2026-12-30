@@ -1062,6 +1062,52 @@ h1 { font-size: 2rem; margin: 0; }
   }
 }
 
+/* ---------------- How to play (howto.js) ---------------- */
+.howto { width: min(420px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 16px); overflow-y: auto; padding: 12px 18px 18px;
+  border: none; border-radius: 20px; background: var(--panel); color: var(--text); box-shadow: var(--shadow); text-align: center; color-scheme: dark; }
+.howto[open] { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.howto::backdrop { background: rgba(10,6,24,.78); }
+.howto.gone, .howto.gone::backdrop { opacity: 0; }
+.howto p { margin: 0; }
+.howto .btn { margin: 0; min-height: 48px; }
+.how-head { display: flex; align-items: center; justify-content: space-between; }
+.how-step { color: var(--muted); font-size: .85rem; font-weight: 700; }
+.how-step.now { color: var(--accent2); }
+.howto .how-skip { width: auto; min-height: 44px; padding: 8px 20px; }
+.how-pic { height: 178px; padding: 10px; display: flex; flex-wrap: wrap; gap: 10px; align-content: center; align-items: center; justify-content: center;
+  border-radius: 14px; background: var(--bg2); color: var(--muted); font-size: .9rem; pointer-events: none; }
+.how-pic .card { width: 92px; height: 132px; color: var(--text); }
+.how-pic .card:nth-child(4), .how-pic .card:has(~ .card:nth-child(4)) { width: 70px; height: 116px; }
+.how-pic > .dice-row { flex-basis: 100%; }
+.how-pic > p { flex-basis: 100%; }
+.how-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
+.how-bid { display: inline-flex; align-items: center; gap: 6px; color: var(--text); font-size: 1.2rem; }
+.how-bid .die { width: 38px; height: 38px; padding: 5px; }
+.how-role { padding: 10px 12px; border-radius: 12px; background: var(--panel-light); color: var(--text); font-weight: 700; }
+.how-big { font-size: 4rem; }
+.how-text { min-height: 140px; line-height: 1.45; text-wrap: pretty; }
+.how-text h2 { margin: 0 0 6px; font-size: 1.3rem; }
+.how-text h2:focus { outline: none; }
+.how-off { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; font-size: .95rem; cursor: pointer; }
+.how-off input { width: 22px; height: 22px; margin: 0; accent-color: var(--accent); }
+.how-btns { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+@media (max-width: 360px) {
+  .how-pic { height: 128px; padding: 6px; gap: 6px; }
+  .how-pic .card { width: 74px; height: 112px; }
+  .how-pic .card:nth-child(4), .how-pic .card:has(~ .card:nth-child(4)) { width: 57px; height: 104px; }
+  .how-pic .card-name { font-size: .6rem; }
+  .how-pic .dice-row .die { width: 38px; height: 38px; padding: 5px; }
+  .how-text { min-height: 124px; font-size: .92rem; line-height: 1.35; }
+}
+@media (max-height: 600px) and (orientation: landscape) {
+  .howto { width: min(720px, calc(100vw - 24px)); padding: 8px 14px 10px; }
+  .howto[open] { grid-template: auto minmax(0, 1fr) auto auto / 1fr 1fr; gap: 4px 14px; }
+  .how-head { grid-column: 1 / -1; }
+  .how-pic { grid-row: 2 / 5; align-self: center; }
+  .how-text { min-height: 0; line-height: 1.35; font-size: .95rem; }
+  .how-text h2 { font-size: 1.1rem; margin: 0 0 2px; }
+}
+
 /* Respect the OS "reduce motion" setting: no screen shakes, bounces or confetti loops. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

@@ -53,6 +53,11 @@ The game is fully playable before you add photos — cards just show a placehold
   a second Hiss cancels the cancel.
 - Last cat standing wins.
 
+Players who don't know a game get this in the app: a few skippable cards when a game starts
+(`public/howto.js`), until "Don't show again", and any time from the game menu. Only their own
+screen shows them; the table plays on. Change a rule or its numbers and `test/howto.test.js`
+says which card is now wrong.
+
 ## Project layout
 
 ```

@@ -263,14 +263,18 @@ socket.on('state', (payload) => {
   render();
 });
 
+let hadGame = false;
 function render() {
   const { lobby, game } = state;
   if (!lobby) return showScreen('home');
+  if (hadGame && !game) clearTable(); // the host ended it, whatever this player had open
+  hadGame = !!game;
   if (game && overlayMode === 'invite') closeOverlay(); // the game started while the QR code was up
   if (game && game.kind === 'strays') { renderStrays(game, lobby); showScreen('strays'); }
   else if (game && game.kind === 'bluff') { renderBluff(game, lobby); showScreen('bluff'); }
   else if (game) { renderGame(game, lobby); showScreen('game'); }
   else { renderLobby(lobby); showScreen('lobby'); }
+  howToOnState(game);
   handleReaction(lobby);
 }
 
@@ -1647,12 +1651,20 @@ $('overlay').onclick = (e) => {
 $('discardPile').onclick = () => showDiscardPile();
 
 /* ---------------- game menu (leave / end) ---------------- */
+// Off the game screen: nothing that asks about a move may stay up.
+function clearTable() {
+  closeOverlay();
+  $('hissBar').classList.add('hidden');
+}
+
 function goHome() {
   state.code = null;
   state.lobby = null;
   state.game = null;
+  hadGame = false;
   localStorage.removeItem('ec_code');
-  closeOverlay();
+  clearTable();
+  howToReset();
   hideVictory();      // the celebration is a separate fixed layer — hide it too
   hideDrawReveal();
   $('logPanel').classList.remove('open');
@@ -1667,10 +1679,12 @@ function openGameMenu() {
     `<h2>Game menu</h2>` +
     `<p class="hint">Room <span class="code">${state.code || ''}</span></p>` +
     `<button class="btn primary" id="resumeBtn">Resume game</button>` +
+    `<button class="btn" id="howBtn">How to play</button>` +
     (isHost ? `<button class="btn" id="endBtn">End game → back to lobby</button>` : '') +
     `<button class="btn danger" id="leaveBtn">Leave game</button>`
   );
   $('resumeBtn').onclick = closeOverlay;
+  $('howBtn').onclick = () => { closeOverlay(); openHowTo(state.game); };
   $('leaveBtn').onclick = () => confirmMenu('Leave the game?',
     `A bot takes over your seat. You can come back with the code ${state.code}.`, 'Leave game', () => {
       socket.emit('leaveGame', { code: state.code, playerId: PLAYER_ID }, () => {});
