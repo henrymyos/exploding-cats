@@ -1713,6 +1713,15 @@ function confirmMenu(title, effect, label, onYes) {
 $('menuToggle').onclick = openGameMenu;
 $('bluffMenuToggle').onclick = openGameMenu;
 $('bluffLogToggle').onclick = () => $('logPanel').classList.toggle('open');
+// Leaving the page doesn't give the seat up: the room code is kept, so opening the game again rejoins.
+$('gamesBtn').onclick = (e) => {
+  if (!state.game || state.game.phase === 'finished') return;
+  e.preventDefault();
+  confirmMenu('Leave this game?', 'If you\'re not back soon, a bot plays for you. Open Exploding Cats again to take your seat back.', 'Go to all games', () => {
+    closeOverlay(); // the browser's back button can bring this page back as it was
+    location.href = $('gamesBtn').href;
+  });
+};
 
 
 /* ---------------- all-time family leaderboard ---------------- */
