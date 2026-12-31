@@ -849,6 +849,26 @@ h1 { font-size: 2rem; margin: 0; }
 }
 
 
+/* ---------------- "Games" link back to the Game Drawer, top left of every screen ---------------- */
+.games-btn { position: fixed; top: calc(9px + env(safe-area-inset-top)); left: 10px; z-index: 30; width: 92px; height: 44px;
+  display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 22px; background: var(--panel); color: var(--text);
+  box-shadow: var(--shadow); font-size: .9rem; font-weight: 600; text-decoration: none; }
+.games-btn:hover { filter: brightness(1.15); }
+#app:has(> .victory:not(.hidden)) > .games-btn { z-index: 81; }  /* the end screen covers everything else */
+.menu-toggle { left: 110px; }
+/* keep the seats clear of the corner buttons: beside them on a wide screen, below them on a tablet (phones already do) */
+@media (min-width: 1101px) { .table-top { padding: 0 150px; } }
+@media (min-width: 721px) and (max-width: 1100px) { .table-top { padding-top: calc(46px + env(safe-area-inset-top)); } }
+@media (max-width: 720px) {
+  .games-btn { top: calc(7px + env(safe-area-inset-top)); }
+  .conn-banner { left: auto; right: 10px; transform: none; max-width: calc(100% - 122px); }
+}
+/* the cards fill the width here: a border keeps them below the button, also while they scroll */
+@media (max-width: 640px) {
+  #home, #lobby { border-top: calc(58px + env(safe-area-inset-top)) solid transparent; padding-top: 0; }
+  .home-card:first-child { margin-top: 0; }
+}
+
 /* ================= Cat Bluff (liar's dice) ================= */
 .game-select { margin-bottom: 4px; }
 .bluff-rules { margin: 0 0 10px; font-size: .8rem; line-height: 1.4; }
@@ -951,7 +971,8 @@ h1 { font-size: 2rem; margin: 0; }
 @media (max-height: 600px) and (orientation: landscape) {
   .screen { --side: max(8px, env(safe-area-inset-left), env(safe-area-inset-right)); }
   .menu-toggle, .log-toggle { width: 44px; height: 44px; top: calc(6px + env(safe-area-inset-top)); }
-  .menu-toggle { left: var(--side); }
+  .games-btn { left: var(--side); top: calc(6px + env(safe-area-inset-top)); width: 48px; border-radius: 12px; flex-direction: column; gap: 1px; font-size: .75rem; }
+  .menu-toggle { left: var(--side); top: calc(54px + env(safe-area-inset-top)); }
   .log-toggle { right: var(--side); }
   .table-top { min-width: 0; padding: env(safe-area-inset-top) calc(var(--side) + 52px) 0; }
 
